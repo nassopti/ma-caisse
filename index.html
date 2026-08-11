@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ma Caisse Mobile (FCFA)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f8;
+      color: #333;
+      padding: 16px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      color: #1a1a1a;
+    }
+
+    /* Onglets de filtres */
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px 4px;
+      background: #e0e0e0;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #555;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #2c3e50;
+      color: white;
+    }
+
+    /* Solde et Résumé */
+    .summary-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+
+    .balance-label {
+      font-size: 0.85rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .balance-amount {
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 8px 0 16px 0;
+      color: #2c3e50;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #eee;
+      padding-top: 12px;
+    }
+
+    .stat-box {
+      flex: 1;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #777;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .income { color: #27ae60; }
+    .expense { color: #e74c3c; }
+
+    /* Formulaire d'ajout */
+    .form-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      color: #555;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: #f9f9f9;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #3498db;
+      background-color: #fff;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background-color: #2c3e50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      background-color: #1a252f;
+    }
+
+    /* Historique */
+    .history-title {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #444;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-clear {
+      background: none;
+      border: none;
+      color: #e74c3c;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .transaction-list {
+      list-style: none;
+    }
+
+    .transaction-item {
+      background: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .item-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-desc {
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .item-date {
+      font-size: 0.75rem;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-amount {
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .delete-btn {
+      background: #f8d7da;
+      color: #721c24;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #999;
+      font-size: 0.85rem;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Ma Caisse (FCFA)</h1>
+
+  <!-- Filtres Périodes -->
+  <div class="filter-tabs">
+    <button class="tab-btn active" onclick="setFilter('day', this)">Aujourd'hui</button>
+    <button class="tab-btn" onclick="setFilter('month', this)">Ce mois</button>
+    <button class="tab-btn" onclick="setFilter('year', this)">Cette année</button>
+    <button class="tab-btn" onclick="setFilter('all', this)">Tout</button>
+  </div>
+
+  <!-- Résumé Financier -->
+  <div class="summary-card">
+    <div class="balance-label" id="balancePeriodLabel">Solde du jour</div>
+    <div class="balance-amount" id="totalBalance">0 FCFA</div>
+    
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">Recettes (+)</div>
+        <div class="stat-value income" id="totalIncome">+0 FCFA</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Dépenses (-)</div>
+        <div class="stat-value expense" id="totalExpense">-0 FCFA</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="form-card">
+    <form id="transactionForm">
+      <div class="input-group">
+        <label for="description">Libellé</label>
+        <input type="text" id="description" placeholder="Ex: Transport, Vente, Repas..." required>
+      </div>
+
+      <div class="input-group">
+        <label for="amount">Montant (FCFA)</label>
+        <input type="number" id="amount" step="1" placeholder="Ex: 1000" required>
+      </div>
+
+      <div class="input-group">
+        <label for="type">Type d'opération</label>
+        <select id="type">
+          <option value="expense">Dépense (-)</option>
+          <option value="income">Entrée / Recette (+)</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn">Enregistrer</button>
+    </form>
+  </div>
+
+  <!-- Historique -->
+  <div class="history-title">
+    <span>Historique</span>
+    <button class="btn-clear" onclick="clearAllData()">Tout effacer</button>
+  </div>
+
+  <ul class="transaction-list" id="transactionList"></ul>
+
+  <script>
+    let transactions = JSON.parse(localStorage.getItem('caisse_transactions')) || [];
+    let currentFilter = 'day';
+
+    const balanceEl = document.getElementById('totalBalance');
+    const incomeEl = document.getElementById('totalIncome');
+    const expenseEl = document.getElementById('totalExpense');
+    const listEl = document.getElementById('transactionList');
+    const form = document.getElementById('transactionForm');
+    const periodLabelEl = document.getElementById('balancePeriodLabel');
+
+    // Formate les montants en FCFA (séparateur de milliers sans centimes)
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(amount) + ' FCFA';
+    }
+
+    function setFilter(filter, element) {
+      currentFilter = filter;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      element.classList.add('active');
+
+      const labels = {
+        'day': 'Solde du jour',
+        'month': 'Solde du mois',
+        'year': 'Solde de l\'année',
+        'all': 'Solde global'
+      };
+      periodLabelEl.textContent = labels[filter];
+
+      updateUI();
+    }
+
+    function filterTransactions() {
+      const now = new Date();
+      return transactions.filter(t => {
+        const itemDate = new Date(t.timestamp);
+        if (currentFilter === 'day') {
+          return itemDate.toDateString() === now.toDateString();
+        }
+        if (currentFilter === 'month') {
+          return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
+        }
+        if (currentFilter === 'year') {
+          return itemDate.getFullYear() === now.getFullYear();
+        }
+        return true;
+      });
+    }
+
+    function updateUI() {
+      listEl.innerHTML = '';
+      const filtered = filterTransactions();
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">Aucune opération pour cette période</div>';
+      }
+
+      let total = 0;
+      let incomeSum = 0;
+      let expenseSum = 0;
+
+      filtered.forEach((item) => {
+        const isIncome = item.type === 'income';
+        const amount = parseFloat(item.amount);
+
+        if (isIncome) {
+          incomeSum += amount;
+          total += amount;
+        } else {
+          expenseSum += amount;
+          total -= amount;
+        }
+
+        const li = document.createElement('li');
+        li.className = 'transaction-item';
+        li.innerHTML = `
+          <div class="item-details">
+            <span class="item-desc">${escapeHtml(item.description)}</span>
+            <span class="item-date">${item.date}</span>
+          </div>
+          <div class="item-right">
+            <span class="item-amount ${isIncome ? 'income' : 'expense'}">
+              ${isIncome ? '+' : '-'}${formatCurrency(amount)}
+            </span>
+            <button class="delete-btn" onclick="deleteTransaction(${item.id})">✕</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+
+      balanceEl.textContent = formatCurrency(total);
+      incomeEl.textContent = '+' + formatCurrency(incomeSum);
+      expenseEl.textContent = '-' + formatCurrency(expenseSum);
+
+      localStorage.setItem('caisse_transactions', JSON.stringify(transactions));
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const desc = document.getElementById('description').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value);
+      const type = document.getElementById('type').value;
+
+      if (!desc || isNaN(amount) || amount <= 0) return;
+
+      const now = new Date();
+      const newTransaction = {
+        id: Date.now(),
+        description: desc,
+        amount: amount,
+        type: type,
+        timestamp: now.toISOString(),
+        date: now.toLocaleDateString('fr-FR', {
+          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+        })
+      };
+
+      transactions.unshift(newTransaction);
+      updateUI();
+
+      form.reset();
+      document.getElementById('description').focus();
+    });
+
+    function deleteTransaction(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      updateUI();
+    }
+
+    function clearAllData() {
+      if (confirm("Voulez-vous vraiment effacer tout l'historique ?")) {
+        transactions = [];
+        updateUI();
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Premier chargement
+    updateUI();
+  </script>
+</body>
+</html>
